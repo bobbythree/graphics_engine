@@ -1,3 +1,4 @@
+#include "graphics.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_render.h>
@@ -6,65 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#define WIDTH 160
-#define HEIGHT 168
 #define SCALE 4
-
-// frame buffer
-uint32_t framebuffer[HEIGHT][WIDTH];
-
-// EGA color palette
-typedef enum {
-  BLACK,
-  BLUE,
-  GREEN,
-  CYAN,
-  RED,
-  MAGENTA,
-  BROWN,
-  LIGHT_GRAY,
-  DARK_GRAY,
-  LIGHT_BLUE,
-  LIGHT_GREEN,
-  LIGHT_CYAN,
-  LIGHT_RED,
-  LIGHT_MAGENTA,
-  YELLOW,
-  WHITE,
-  COLOR_COUNT
-} EGAColor;
-
-const uint32_t palette[COLOR_COUNT] = {
-    [BLACK] = 0xFF000000,       [BLUE] = 0xFF0000AA,
-    [GREEN] = 0xFF00AA00,       [CYAN] = 0xFF00AAAA,
-    [RED] = 0xFFAA0000,         [MAGENTA] = 0xFFAA00AA,
-    [BROWN] = 0xFFAA5500,       [LIGHT_GRAY] = 0xFFAAAAAA,
-    [DARK_GRAY] = 0xFF555555,   [LIGHT_BLUE] = 0xFF5555FF,
-    [LIGHT_GREEN] = 0xFF55FF55, [LIGHT_CYAN] = 0xFF55FFFF,
-    [LIGHT_RED] = 0xFFFF5555,   [LIGHT_MAGENTA] = 0xFFFF55FF,
-    [YELLOW] = 0xFFFFFF55,      [WHITE] = 0xFFFFFFFF};
-
-// draw pixel at coordinate x, y
-void putPixel(int x, int y, EGAColor color) {
-  if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-    return;
-  }
-
-  if (color < 0 || color >= COLOR_COUNT) {
-    return;
-  }
-
-  framebuffer[y][x] = palette[color];
-}
-
-// fill entire framebuffer with one color
-void clearFrameBuffer(EGAColor color) {
-  for (int y = 0; y < HEIGHT; y++) {
-    for (int x = 0; x < WIDTH; x++) {
-      putPixel(x, y, color);
-    }
-  }
-}
 
 // main
 int main(void) {
@@ -107,7 +50,18 @@ int main(void) {
   }
 
   // transfer pixels to texture
-  clearFrameBuffer(BLUE);
+  clear_frame_buffer(BLUE);
+  // draw_horizontal_line(10, 150, 80, WHITE);
+  // draw_vertical_line(20, 120, 50, WHITE);
+  // draw_diagonal_line(10, 10, 50, 50, WHITE);
+  draw_line(80, 84, 140, 104, WHITE);
+  draw_line(80, 84, 100, 144, WHITE);
+  draw_line(80, 84, 60, 144, WHITE);
+  draw_line(80, 84, 20, 104, WHITE);
+  draw_line(80, 84, 20, 64, WHITE);
+  draw_line(80, 84, 60, 24, WHITE);
+  draw_line(80, 84, 100, 24, WHITE);
+  draw_line(80, 84, 140, 64, WHITE);
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
   SDL_UpdateTexture(texture, NULL, framebuffer, WIDTH * sizeof(uint32_t));
 
@@ -115,7 +69,7 @@ int main(void) {
   bool running = true;
   SDL_Event event;
   while (running) {
-    // process all running events
+    // process all pending events
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
