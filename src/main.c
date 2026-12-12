@@ -1,4 +1,5 @@
 #include "graphics.h"
+#include "palette.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_render.h>
@@ -8,6 +9,18 @@
 #include <stdio.h>
 
 #define SCALE 4
+
+// store converted ARGB pixels for SDL rendering
+static uint32_t render_buffer[HEIGHT][WIDTH];
+
+static void convert_framebuffer(void) {
+  for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      uint8_t color = framebuffer[y][x];
+      render_buffer[y][x] = palette[color];
+    }
+  }
+}
 
 // main
 int main(void) {
@@ -49,7 +62,7 @@ int main(void) {
     return 1;
   }
 
-  // transfer pixels to texture
+  // draw picture into the indexed framebuffer
   clear_frame_buffer(BLUE);
   // draw_horizontal_line(10, 150, 80, WHITE);
   // draw_vertical_line(20, 120, 50, WHITE);
@@ -62,8 +75,12 @@ int main(void) {
   draw_line(80, 84, 60, 24, WHITE);
   draw_line(80, 84, 100, 24, WHITE);
   draw_line(80, 84, 140, 64, WHITE);
+
+  // convert palette indices to ARGB values
+  convert_framebuffer();
+
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-  SDL_UpdateTexture(texture, NULL, framebuffer, WIDTH * sizeof(uint32_t));
+  SDL_UpdateTexture(texture, NULL, render_buffer, WIDTH * sizeof(uint32_t));
 
   // main loop
   bool running = true;

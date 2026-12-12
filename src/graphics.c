@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-// stores the color value of every pixel
-uint32_t framebuffer[HEIGHT][WIDTH];
+// stores palette index of every pixel
+uint8_t framebuffer[HEIGHT][WIDTH];
 
 // draw a single pixel at the given coordinates
 void put_pixel(int x, int y, ega_color color) {
@@ -18,7 +18,7 @@ void put_pixel(int x, int y, ega_color color) {
     return;
   }
 
-  framebuffer[y][x] = palette[color];
+  framebuffer[y][x] = color;
 }
 
 // fill the entire framebuffer with one color
