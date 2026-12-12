@@ -7,7 +7,7 @@
 #define WIDTH 160
 #define HEIGHT 168
 
-extern uint32_t framebuffer[HEIGHT][WIDTH];
+extern uint8_t framebuffer[HEIGHT][WIDTH];
 
 void put_pixel(int x, int y, ega_color color);
 void clear_frame_buffer(ega_color color);
