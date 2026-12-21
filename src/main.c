@@ -1,5 +1,6 @@
 #include "graphics.h"
 #include "palette.h"
+#include "picture.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_render.h>
@@ -63,12 +64,10 @@ int main(void) {
   }
 
   // draw picture into the indexed framebuffer
-  clear_frame_buffer(WHITE);
+  draw_picture();
 
-  draw_horizontal_line(0, WIDTH - 1, 100, BLACK);
-
-  flood_fill(80, 50, WHITE, BLUE);
-  flood_fill(80, 130, WHITE, GREEN);
+  // convert palette indices to ARGB values
+  convert_framebuffer();
 
   // convert palette indices to ARGB values
   convert_framebuffer();
