@@ -6,6 +6,12 @@
 // stores palette index of every pixel
 uint8_t framebuffer[HEIGHT][WIDTH];
 
+// define point struct
+typedef struct {
+  int x;
+  int y;
+} Point;
+
 // draw a single pixel at the given coordinates
 void put_pixel(int x, int y, ega_color color) {
   // ignore coordinates outside the framebuffer
@@ -125,6 +131,65 @@ void draw_line(int x1, int y1, int x2, int y2, ega_color color) {
     if (e2 < dx) {
       error_acc += dx;
       y += y_step;
+    }
+  }
+}
+
+void flood_fill(int x, int y, ega_color old_color, ega_color new_color) {
+  // ignore coordinates outside the framebuffer
+  if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+    return;
+  }
+
+  // ignore invalid palette colors
+  if (old_color < 0 || old_color >= COLOR_COUNT || new_color < 0 ||
+      new_color >= COLOR_COUNT) {
+    return;
+  }
+
+  // nothing to change if both colors are identical
+  if (old_color == new_color) {
+    return;
+  }
+
+  // ignore starting pixels that do not match the old color
+  if (framebuffer[y][x] != old_color) {
+    return;
+  }
+
+  Point stack[WIDTH * HEIGHT];
+  int stack_size = 0;
+
+  stack[stack_size].x = x;
+  stack[stack_size].y = y;
+  stack_size++;
+
+  put_pixel(x, y, new_color);
+
+  while (stack_size > 0) {
+    stack_size--;
+    Point current = stack[stack_size];
+
+    Point neighbors[4] = {{current.x - 1, current.y},
+                          {current.x + 1, current.y},
+                          {current.x, current.y - 1},
+                          {current.x, current.y + 1}};
+
+    for (int i = 0; i < sizeof(neighbors) / sizeof(neighbors[0]); i++) {
+      Point neighbor = neighbors[i];
+
+      if (neighbor.x < 0 || neighbor.x >= WIDTH || neighbor.y < 0 ||
+          neighbor.y >= HEIGHT) {
+        continue;
+      }
+      if (framebuffer[neighbor.y][neighbor.x] != old_color) {
+        continue;
+      }
+
+      put_pixel(neighbor.x, neighbor.y, new_color);
+
+      stack[stack_size] = neighbor;
+      stack_size++;
     }
   }
 }
