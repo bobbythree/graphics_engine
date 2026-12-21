@@ -63,18 +63,12 @@ int main(void) {
   }
 
   // draw picture into the indexed framebuffer
-  clear_frame_buffer(BLUE);
-  // draw_horizontal_line(10, 150, 80, WHITE);
-  // draw_vertical_line(20, 120, 50, WHITE);
-  // draw_diagonal_line(10, 10, 50, 50, WHITE);
-  draw_line(80, 84, 140, 104, WHITE);
-  draw_line(80, 84, 100, 144, WHITE);
-  draw_line(80, 84, 60, 144, WHITE);
-  draw_line(80, 84, 20, 104, WHITE);
-  draw_line(80, 84, 20, 64, WHITE);
-  draw_line(80, 84, 60, 24, WHITE);
-  draw_line(80, 84, 100, 24, WHITE);
-  draw_line(80, 84, 140, 64, WHITE);
+  clear_frame_buffer(WHITE);
+
+  draw_horizontal_line(0, WIDTH - 1, 100, BLACK);
+
+  flood_fill(80, 50, WHITE, BLUE);
+  flood_fill(80, 130, WHITE, GREEN);
 
   // convert palette indices to ARGB values
   convert_framebuffer();

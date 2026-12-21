@@ -1,10 +1,17 @@
 #include "graphics.h"
 #include "palette.h"
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdlib.h>
 
 // stores palette index of every pixel
 uint8_t framebuffer[HEIGHT][WIDTH];
+
+// define point struct
+typedef struct {
+  int x;
+  int y;
+} Point;
 
 // draw a single pixel at the given coordinates
 void put_pixel(int x, int y, ega_color color) {
@@ -125,6 +132,80 @@ void draw_line(int x1, int y1, int x2, int y2, ega_color color) {
     if (e2 < dx) {
       error_acc += dx;
       y += y_step;
+    }
+  }
+}
+
+// flood fill
+void flood_fill(int x, int y, ega_color old_color, ega_color new_color) {
+  // ignore coordinates outside the framebuffer
+  if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+    return;
+  }
+
+  // ignore invalid palette colors
+  if (old_color < 0 || old_color >= COLOR_COUNT || new_color < 0 ||
+      new_color >= COLOR_COUNT) {
+    return;
+  }
+
+  // nothing to change if both colors are identical
+  if (old_color == new_color) {
+    return;
+  }
+
+  // ignore starting pixels that do not match the old color
+  if (framebuffer[y][x] != old_color) {
+    return;
+  }
+
+  // allocate enough space to store every pixel's coordinates
+  Point stack[WIDTH * HEIGHT];
+
+  // number of points waiting to be processed
+  int stack_size = 0;
+
+  // add the starting coordinates to the stack
+  stack[stack_size].x = x;
+  stack[stack_size].y = y;
+  stack_size++;
+
+  // recolor the starting pixel to prevent it from being added again
+  put_pixel(x, y, new_color);
+
+  // continue until all discovered points have been processed
+  while (stack_size > 0) {
+    // remove the last point added to the stack
+    stack_size--;
+    Point current = stack[stack_size];
+
+    // calculate the coordinates of the four adjacent pixels
+    Point neighbors[4] = {{current.x - 1, current.y},
+                          {current.x + 1, current.y},
+                          {current.x, current.y - 1},
+                          {current.x, current.y + 1}};
+
+    // examine each neighboring pixel
+    for (size_t i = 0; i < sizeof(neighbors) / sizeof(neighbors[0]); i++) {
+      Point neighbor = neighbors[i];
+
+      // skip neighbors outside the framebuffer
+      if (neighbor.x < 0 || neighbor.x >= WIDTH || neighbor.y < 0 ||
+          neighbor.y >= HEIGHT) {
+        continue;
+      }
+
+      // skip boundaries and pixels that have already been recolored
+      if (framebuffer[neighbor.y][neighbor.x] != old_color) {
+        continue;
+      }
+
+      // recolor the neighbor so it cannot be added to the stack twice
+      put_pixel(neighbor.x, neighbor.y, new_color);
+
+      // add the neighbor so its neighbors can be examined later
+      stack[stack_size] = neighbor;
+      stack_size++;
     }
   }
 }
