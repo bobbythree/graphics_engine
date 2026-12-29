@@ -12,9 +12,16 @@ void draw_picture(void) {
   flood_fill(80, 50, WHITE, BLUE);
   flood_fill(80, 130, WHITE, GREEN);
 
-  // draw mountain
-  draw_line(10, 100, 45, 35, BLACK);
-  draw_line(45, 35, 80, 100, BLACK);
+  // draw mountains
+  draw_line(0, 100, 35, 35, BLACK);
+  draw_line(35, 35, 70, 100, BLACK);
+  flood_fill(35, 70, BLUE, DARK_GRAY);
 
-  flood_fill(45, 75, BLUE, DARK_GRAY);
+  draw_line(70, 100, 105, 35, BLACK);
+  draw_line(105, 35, 140, 100, BLACK);
+  flood_fill(105, 70, BLUE, DARK_GRAY);
+
+  draw_line(140, 100, 175, 35, BLACK);
+  draw_line(175, 35, 210, 100, BLACK);
+  flood_fill(155, 85, BLUE, DARK_GRAY);
 }
