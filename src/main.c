@@ -13,6 +13,8 @@
 #include <string.h>
 
 #define SCALE 4
+#define MOVE_INTERVAL 30
+#define ANIMATION_INTERVAL 120
 
 // store orig background picture
 static uint8_t background_buffer[HEIGHT][WIDTH];
@@ -134,16 +136,23 @@ int main(void) {
     // get current time
     uint64_t current_time = SDL_GetTicks();
 
-    // move one pixel every 60 milliseconds
-    if (current_time - last_move_time >= 60) {
-      player_x += dx;
+    // move character
+    if (dx == 0) {
+      // reset timers while the character is stationary
       last_move_time = current_time;
-    }
-
-    // animate only while moving
-    if (dx != 0 && current_time - last_frame_time >= 120) {
-      frame_index = (frame_index + 1) % FRAME_COUNT;
       last_frame_time = current_time;
+    } else {
+      // move at a fixed time interval
+      while (current_time - last_move_time >= MOVE_INTERVAL) {
+        player_x += dx;
+        last_move_time += MOVE_INTERVAL;
+      }
+
+      // advance the animation at a fixed time interval
+      while (current_time - last_frame_time >= ANIMATION_INTERVAL) {
+        frame_index = (frame_index + 1) % FRAME_COUNT;
+        last_frame_time += ANIMATION_INTERVAL;
+      }
     }
 
     // restore the original background
