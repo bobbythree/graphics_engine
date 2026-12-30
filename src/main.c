@@ -89,6 +89,16 @@ int main(void) {
   // record last animation update time
   uint64_t last_frame_time = SDL_GetTicks();
 
+  // store character position
+  int player_x = 25;
+  int player_y = 125;
+
+  // track which direction character is facing
+  bool facing_left = false;
+
+  // track movement timing
+  uint64_t last_move_time = SDL_GetTicks();
+
   // main loop
   bool running = true;
   SDL_Event event;
@@ -100,11 +110,38 @@ int main(void) {
       }
     }
 
+    // get the current keyboard state
+    const bool *keys = SDL_GetKeyboardState(NULL);
+
+    // determine horizontal movement direction
+    int dx = 0;
+
+    if (keys[SDL_SCANCODE_LEFT]) {
+      dx--;
+    }
+
+    if (keys[SDL_SCANCODE_RIGHT]) {
+      dx++;
+    }
+
+    // update the facing direction when moving
+    if (dx < 0) {
+      facing_left = true;
+    } else if (dx > 0) {
+      facing_left = false;
+    }
+
     // get current time
     uint64_t current_time = SDL_GetTicks();
 
-    // advance animation every 120ms
-    if (current_time - last_frame_time >= 120) {
+    // move one pixel every 60 milliseconds
+    if (current_time - last_move_time >= 60) {
+      player_x += dx;
+      last_move_time = current_time;
+    }
+
+    // animate only while moving
+    if (dx != 0 && current_time - last_frame_time >= 120) {
       frame_index = (frame_index + 1) % FRAME_COUNT;
       last_frame_time = current_time;
     }
@@ -113,7 +150,7 @@ int main(void) {
     memcpy(framebuffer, background_buffer, sizeof(background_buffer));
 
     // draw the character
-    draw_sprite(25, 125, frame_index);
+    draw_sprite(player_x, player_y, frame_index, facing_left);
 
     // convert palette indices to ARGB values
     convert_framebuffer();

@@ -6,6 +6,6 @@
 #define FRAME_COUNT 8
 
 bool load_sprite(const char *path);
-void draw_sprite(int x, int y, int frame_index);
+void draw_sprite(int x, int y, int frame_index, bool flip_x);
 
 #endif

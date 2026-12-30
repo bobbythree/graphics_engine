@@ -2,6 +2,7 @@
 #include "graphics.h"
 #include "palette.h"
 #include <SDL3/SDL.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -97,7 +98,7 @@ bool load_sprite(const char *path) {
 }
 
 // draw one frame of the sprite sheet
-void draw_sprite(int x, int y, int frame_index) {
+void draw_sprite(int x, int y, int frame_index, bool flip_x) {
   if (frame_index < 0 || frame_index >= FRAME_COUNT) {
     return;
   }
@@ -107,7 +108,14 @@ void draw_sprite(int x, int y, int frame_index) {
 
   for (int sy = 0; sy < SPRITE_HEIGHT; sy++) {
     for (int sx = 0; sx < SPRITE_WIDTH; sx++) {
-      uint8_t color = sprite_pixels[sy][frame_x + sx];
+      // determine the source pixel's horizontal position
+      int source_x = sx;
+
+      if (flip_x) {
+        source_x = SPRITE_WIDTH - 1 - sx;
+      }
+
+      uint8_t color = sprite_pixels[sy][frame_x + source_x];
 
       // skip transparent pixels
       if (color == COLOR_COUNT) {
