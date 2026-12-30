@@ -5,12 +5,13 @@ SDL_LIBS = $(shell pkg-config --libs sdl3)
 
 TARGET = graphics_engine
 SRC = src/main.c src/palette.c src/graphics.c src/picture.c src/sprite.c
+HEADERS = $(wildcard src/*.h)
 
 .PHONY: all run run-wayland clean
 
 all: $(TARGET)
 
-$(TARGET): $(SRC)
+$(TARGET): $(SRC) $(HEADERS)
 	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(SRC) -o $(TARGET) $(SDL_LIBS)
 
 run: $(TARGET)
