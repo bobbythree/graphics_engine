@@ -1,6 +1,7 @@
 #include "graphics.h"
 #include "palette.h"
 #include "picture.h"
+#include "player.h"
 #include "sprite.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
@@ -16,7 +17,7 @@
 #define MOVE_INTERVAL 30
 #define ANIMATION_INTERVAL 120
 
-// store orig background picture
+// store original background picture
 static uint8_t background_buffer[HEIGHT][WIDTH];
 
 // store converted ARGB pixels for SDL rendering
@@ -80,26 +81,18 @@ int main(void) {
   // draw background picture
   draw_picture();
 
-  // preserve orig background
+  // preserve original background
   memcpy(background_buffer, framebuffer, sizeof(background_buffer));
 
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
-  // track current animation frame
-  int frame_index = 0;
-
-  // record last animation update time
-  uint64_t last_frame_time = SDL_GetTicks();
-
-  // store character position
-  int player_x = 25;
-  int player_y = 125;
-
-  // track which direction character is facing
-  bool facing_left = false;
-
-  // track movement timing
-  uint64_t last_move_time = SDL_GetTicks();
+  // create instance of Player struct
+  Player player = {.x = 25,
+                   .y = 125,
+                   .frame_index = 0,
+                   .facing_left = false,
+                   .last_move_time = SDL_GetTicks(),
+                   .last_frame_time = SDL_GetTicks()};
 
   // main loop
   bool running = true;
@@ -128,9 +121,9 @@ int main(void) {
 
     // update the facing direction when moving
     if (dx < 0) {
-      facing_left = true;
+      player.facing_left = true;
     } else if (dx > 0) {
-      facing_left = false;
+      player.facing_left = false;
     }
 
     // get current time
@@ -139,19 +132,19 @@ int main(void) {
     // move character
     if (dx == 0) {
       // reset timers while the character is stationary
-      last_move_time = current_time;
-      last_frame_time = current_time;
+      player.last_move_time = current_time;
+      player.last_frame_time = current_time;
     } else {
       // move at a fixed time interval
-      while (current_time - last_move_time >= MOVE_INTERVAL) {
-        player_x += dx;
-        last_move_time += MOVE_INTERVAL;
+      while (current_time - player.last_move_time >= MOVE_INTERVAL) {
+        player.x += dx;
+        player.last_move_time += MOVE_INTERVAL;
       }
 
       // advance the animation at a fixed time interval
-      while (current_time - last_frame_time >= ANIMATION_INTERVAL) {
-        frame_index = (frame_index + 1) % FRAME_COUNT;
-        last_frame_time += ANIMATION_INTERVAL;
+      while (current_time - player.last_frame_time >= ANIMATION_INTERVAL) {
+        player.frame_index = (player.frame_index + 1) % FRAME_COUNT;
+        player.last_frame_time += ANIMATION_INTERVAL;
       }
     }
 
@@ -159,7 +152,7 @@ int main(void) {
     memcpy(framebuffer, background_buffer, sizeof(background_buffer));
 
     // draw the character
-    draw_sprite(player_x, player_y, frame_index, facing_left);
+    draw_sprite(player.x, player.y, player.frame_index, player.facing_left);
 
     // convert palette indices to ARGB values
     convert_framebuffer();
