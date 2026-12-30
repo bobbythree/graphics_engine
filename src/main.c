@@ -1,6 +1,7 @@
 #include "graphics.h"
 #include "palette.h"
 #include "picture.h"
+#include "sprite.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_render.h>
@@ -27,6 +28,12 @@ static void convert_framebuffer(void) {
 int main(void) {
   if (!SDL_Init(SDL_INIT_VIDEO)) {
     fprintf(stderr, "SDL error: %s\n", SDL_GetError());
+    return 1;
+  }
+
+  // load sprite
+  if (!load_sprite("assets/punk_walk_right_v2.png")) {
+    SDL_Quit();
     return 1;
   }
 
@@ -65,9 +72,6 @@ int main(void) {
 
   // draw picture into the indexed framebuffer
   draw_picture();
-
-  // convert palette indices to ARGB values
-  convert_framebuffer();
 
   // convert palette indices to ARGB values
   convert_framebuffer();
