@@ -37,8 +37,14 @@ int main(void) {
     return 1;
   }
 
-  // load sprite
-  if (!load_sprite("assets/punk_walk_right_v2.png")) {
+  // load walking sprite sheets
+  Sprite walk_right;
+  Sprite walk_front;
+  Sprite walk_back;
+
+  if (!load_sprite(&walk_right, "assets/punk_walk_right.png") ||
+      !load_sprite(&walk_front, "assets/punk_walk_front.png") ||
+      !load_sprite(&walk_back, "assets/punk_walk_back.png")) {
     SDL_Quit();
     return 1;
   }
@@ -88,7 +94,7 @@ int main(void) {
   Player player = {.x = 25,
                    .y = 125,
                    .frame_index = 0,
-                   .facing_left = false,
+                   .direction = DIRECTION_RIGHT,
                    .last_move_time = SDL_GetTicks(),
                    .last_frame_time = SDL_GetTicks()};
 
@@ -106,7 +112,7 @@ int main(void) {
     // get the current keyboard state
     const bool *keys = SDL_GetKeyboardState(NULL);
 
-    // determine horizontal movement direction
+    // determine movement direction
     int dx = 0;
 
     if (keys[SDL_SCANCODE_LEFT]) {
@@ -117,14 +123,34 @@ int main(void) {
       dx++;
     }
 
+    int dy = 0;
+
+    if (keys[SDL_SCANCODE_UP]) {
+      dy--;
+    }
+
+    if (keys[SDL_SCANCODE_DOWN]) {
+      dy++;
+    }
+
     // update player state
-    update_player(&player, dx, SDL_GetTicks());
+    update_player(&player, dx, dy, SDL_GetTicks());
 
     // restore the original background
     memcpy(framebuffer, background_buffer, sizeof(background_buffer));
 
+    // select the walking sprite sheet
+    const Sprite *walk = &walk_right;
+
+    if (player.direction == DIRECTION_UP) {
+      walk = &walk_back;
+    } else if (player.direction == DIRECTION_DOWN) {
+      walk = &walk_front;
+    }
+
     // draw the character
-    draw_sprite(player.x, player.y, player.frame_index, player.facing_left);
+    draw_sprite(walk, player.x, player.y, player.frame_index,
+                player.direction == DIRECTION_LEFT);
 
     // convert palette indices to ARGB values
     convert_framebuffer();

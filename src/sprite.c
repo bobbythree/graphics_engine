@@ -6,13 +6,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#define SPRITE_WIDTH 12
-#define SPRITE_HEIGHT 24
-#define SHEET_WIDTH (SPRITE_WIDTH * FRAME_COUNT)
-
-// store the indexed pixels of the sprite sheet
-static uint8_t sprite_pixels[SPRITE_HEIGHT][SHEET_WIDTH];
-
 // find palette index of an ARGB pixel
 static int find_palette_index(uint32_t pixel) {
   // identify transparent pixels
@@ -31,7 +24,7 @@ static int find_palette_index(uint32_t pixel) {
   return -1;
 }
 
-bool load_sprite(const char *path) {
+bool load_sprite(Sprite *sprite, const char *path) {
   SDL_Surface *surface = SDL_LoadPNG(path);
 
   if (surface == NULL) {
@@ -85,7 +78,7 @@ bool load_sprite(const char *path) {
         return false;
       }
 
-      sprite_pixels[y][x] = (uint8_t)index;
+      sprite->pixels[y][x] = (uint8_t)index;
     }
   }
 
@@ -98,7 +91,8 @@ bool load_sprite(const char *path) {
 }
 
 // draw one frame of the sprite sheet
-void draw_sprite(int x, int y, int frame_index, bool flip_x) {
+void draw_sprite(const Sprite *sprite, int x, int y, int frame_index,
+                 bool flip_x) {
   if (frame_index < 0 || frame_index >= FRAME_COUNT) {
     return;
   }
@@ -115,7 +109,7 @@ void draw_sprite(int x, int y, int frame_index, bool flip_x) {
         source_x = SPRITE_WIDTH - 1 - sx;
       }
 
-      uint8_t color = sprite_pixels[sy][frame_x + source_x];
+      uint8_t color = sprite->pixels[sy][frame_x + source_x];
 
       // skip transparent pixels
       if (color == COLOR_COUNT) {

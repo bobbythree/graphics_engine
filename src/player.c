@@ -5,15 +5,24 @@
 #define ANIMATION_INTERVAL 120
 
 // update player movement, direction, and animation
-void update_player(Player *player, int dx, uint64_t current_time) {
-  // update facing direction
-  if (dx < 0) {
-    player->facing_left = true;
-  } else if (dx > 0) {
-    player->facing_left = false;
+void update_player(Player *player, int dx, int dy, uint64_t current_time) {
+  // give horizontal movement priority
+  if (dx != 0) {
+    dy = 0;
   }
 
-  if (dx == 0) {
+  // update facing direction
+  if (dx < 0) {
+    player->direction = DIRECTION_LEFT;
+  } else if (dx > 0) {
+    player->direction = DIRECTION_RIGHT;
+  } else if (dy < 0) {
+    player->direction = DIRECTION_UP;
+  } else if (dy > 0) {
+    player->direction = DIRECTION_DOWN;
+  }
+
+  if (dx == 0 && dy == 0) {
     // reset timers while stationary
     player->last_move_time = current_time;
     player->last_frame_time = current_time;
@@ -21,6 +30,7 @@ void update_player(Player *player, int dx, uint64_t current_time) {
     // update position
     while (current_time - player->last_move_time >= MOVE_INTERVAL) {
       player->x += dx;
+      player->y += dy;
       player->last_move_time += MOVE_INTERVAL;
     }
 
