@@ -73,6 +73,9 @@ int main(void) {
   // draw picture into the indexed framebuffer
   draw_picture();
 
+  // draw the first sprite frame
+  draw_sprite(25, 125, 0);
+
   // convert palette indices to ARGB values
   convert_framebuffer();
 
