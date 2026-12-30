@@ -7,7 +7,6 @@
 
 #define SPRITE_WIDTH 12
 #define SPRITE_HEIGHT 24
-#define FRAME_COUNT 8
 #define SHEET_WIDTH (SPRITE_WIDTH * FRAME_COUNT)
 
 // store the indexed pixels of the sprite sheet

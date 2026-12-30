@@ -83,6 +83,12 @@ int main(void) {
 
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
+  // track current animation frame
+  int frame_index = 0;
+
+  // record last animation update time
+  uint64_t last_frame_time = SDL_GetTicks();
+
   // main loop
   bool running = true;
   SDL_Event event;
@@ -94,11 +100,20 @@ int main(void) {
       }
     }
 
+    // get current time
+    uint64_t current_time = SDL_GetTicks();
+
+    // advance animation every 120ms
+    if (current_time - last_frame_time >= 120) {
+      frame_index = (frame_index + 1) % FRAME_COUNT;
+      last_frame_time = current_time;
+    }
+
     // restore the original background
     memcpy(framebuffer, background_buffer, sizeof(background_buffer));
 
     // draw the character
-    draw_sprite(25, 125, 0);
+    draw_sprite(25, 125, frame_index);
 
     // convert palette indices to ARGB values
     convert_framebuffer();
