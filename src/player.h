@@ -14,4 +14,6 @@ typedef struct {
   uint64_t last_frame_time;
 } Player;
 
+void update_player(Player *player, int dx, uint64_t current_time);
+
 #endif

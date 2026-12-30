@@ -14,8 +14,6 @@
 #include <string.h>
 
 #define SCALE 4
-#define MOVE_INTERVAL 30
-#define ANIMATION_INTERVAL 120
 
 // store original background picture
 static uint8_t background_buffer[HEIGHT][WIDTH];
@@ -119,34 +117,8 @@ int main(void) {
       dx++;
     }
 
-    // update the facing direction when moving
-    if (dx < 0) {
-      player.facing_left = true;
-    } else if (dx > 0) {
-      player.facing_left = false;
-    }
-
-    // get current time
-    uint64_t current_time = SDL_GetTicks();
-
-    // move character
-    if (dx == 0) {
-      // reset timers while the character is stationary
-      player.last_move_time = current_time;
-      player.last_frame_time = current_time;
-    } else {
-      // move at a fixed time interval
-      while (current_time - player.last_move_time >= MOVE_INTERVAL) {
-        player.x += dx;
-        player.last_move_time += MOVE_INTERVAL;
-      }
-
-      // advance the animation at a fixed time interval
-      while (current_time - player.last_frame_time >= ANIMATION_INTERVAL) {
-        player.frame_index = (player.frame_index + 1) % FRAME_COUNT;
-        player.last_frame_time += ANIMATION_INTERVAL;
-      }
-    }
+    // update player state
+    update_player(&player, dx, SDL_GetTicks());
 
     // restore the original background
     memcpy(framebuffer, background_buffer, sizeof(background_buffer));
