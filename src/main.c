@@ -5,12 +5,17 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #define SCALE 4
+
+// store orig background picture
+static uint8_t background_buffer[HEIGHT][WIDTH];
 
 // store converted ARGB pixels for SDL rendering
 static uint32_t render_buffer[HEIGHT][WIDTH];
@@ -70,17 +75,13 @@ int main(void) {
     return 1;
   }
 
-  // draw picture into the indexed framebuffer
+  // draw background picture
   draw_picture();
 
-  // draw the first sprite frame
-  draw_sprite(25, 125, 0);
-
-  // convert palette indices to ARGB values
-  convert_framebuffer();
+  // preserve orig background
+  memcpy(background_buffer, framebuffer, sizeof(background_buffer));
 
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-  SDL_UpdateTexture(texture, NULL, render_buffer, WIDTH * sizeof(uint32_t));
 
   // main loop
   bool running = true;
@@ -92,6 +93,18 @@ int main(void) {
         running = false;
       }
     }
+
+    // restore the original background
+    memcpy(framebuffer, background_buffer, sizeof(background_buffer));
+
+    // draw the character
+    draw_sprite(25, 125, 0);
+
+    // convert palette indices to ARGB values
+    convert_framebuffer();
+
+    // upload the completed frame
+    SDL_UpdateTexture(texture, NULL, render_buffer, WIDTH * sizeof(uint32_t));
 
     // render
     SDL_RenderTexture(renderer, texture, NULL, NULL);
