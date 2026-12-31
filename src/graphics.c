@@ -7,12 +7,6 @@
 // stores palette index of every pixel
 uint8_t framebuffer[HEIGHT][WIDTH];
 
-// define point struct
-typedef struct {
-  int x;
-  int y;
-} Point;
-
 // draw a single pixel at the given coordinates
 void put_pixel(int x, int y, ega_color color) {
   // ignore coordinates outside the framebuffer
@@ -134,6 +128,55 @@ void draw_line(int x1, int y1, int x2, int y2, ega_color color) {
       y += y_step;
     }
   }
+}
+
+// calculate and store the pixel coordinates of a perspective line
+size_t calculate_perspective_line(int vp_x, int vp_y, int end_x, int end_y,
+                                  Point *points, size_t capacity) {
+  int x_step = vp_x > end_x ? -1 : 1;
+  int y_step = vp_y > end_y ? -1 : 1;
+
+  int dx = abs(end_x - vp_x);
+  int dy = abs(end_y - vp_y);
+
+  int error_acc = dx - dy;
+
+  // start at the vanishing point
+  int x = vp_x;
+  int y = vp_y;
+
+  size_t count = 0;
+
+  while (true) {
+    // prevent writing beyond the array
+    if (count >= capacity) {
+      return 0;
+    }
+
+    // store the current pixel coordinates
+    points[count].x = x;
+    points[count].y = y;
+    count++;
+
+    // exit after reaching the final endpoint
+    if (x == end_x && y == end_y) {
+      break;
+    }
+
+    int e2 = 2 * error_acc;
+
+    if (e2 > -dy) {
+      error_acc -= dy;
+      x += x_step;
+    }
+
+    if (e2 < dx) {
+      error_acc += dx;
+      y += y_step;
+    }
+  }
+
+  return count;
 }
 
 // flood fill
