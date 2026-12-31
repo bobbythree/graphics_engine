@@ -1,7 +1,7 @@
 #include "graphics.h"
 #include "palette.h"
-#include "picture.h"
 #include "player.h"
+#include "rooms/bedroom.h"
 #include "sprite.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
@@ -83,7 +83,7 @@ int main(void) {
   }
 
   // draw background picture
-  draw_picture();
+  draw_bedroom();
 
   // preserve original background
   memcpy(background_buffer, framebuffer, sizeof(background_buffer));

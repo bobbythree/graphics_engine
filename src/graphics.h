@@ -15,8 +15,8 @@ typedef struct {
   int y;
 } Point;
 
-size_t calculate_perpective_line(int vp_x, int vp_y, int end_x, int end_y,
-                                 Point *points, size_t capacity);
+size_t calculate_perspective_line(int vp_x, int vp_y, int end_x, int end_y,
+                                  Point *points, size_t capacity);
 
 void put_pixel(int x, int y, ega_color color);
 void clear_frame_buffer(ega_color color);
