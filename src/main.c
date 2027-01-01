@@ -1,6 +1,8 @@
 #include "graphics.h"
 #include "palette.h"
+#include "parser.h"
 #include "player.h"
+#include "prompt.h"
 #include "rooms/bedroom.h"
 #include "sprite.h"
 #include <SDL3/SDL.h>
@@ -14,6 +16,8 @@
 #include <string.h>
 
 #define SCALE 4
+#define PROMPT_SCALE 2
+#define WINDOW_HEIGHT (HEIGHT * SCALE + PROMPT_HEIGHT * PROMPT_SCALE)
 
 // store original background picture
 static uint8_t background_buffer[HEIGHT][WIDTH];
@@ -21,6 +25,7 @@ static uint8_t background_buffer[HEIGHT][WIDTH];
 // store converted ARGB pixels for SDL rendering
 static uint32_t render_buffer[HEIGHT][WIDTH];
 
+// convert framebuffer palette indices to ARGB values
 static void convert_framebuffer(void) {
   for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
@@ -51,7 +56,7 @@ int main(void) {
 
   // create window
   SDL_Window *window =
-      SDL_CreateWindow("AGI Graphics Engine", WIDTH * SCALE, HEIGHT * SCALE, 0);
+      SDL_CreateWindow("AGI Graphics Engine", WIDTH * SCALE, WINDOW_HEIGHT, 0);
 
   if (window == NULL) {
     fprintf(stderr, "Window error: %s\n", SDL_GetError());
@@ -69,13 +74,36 @@ int main(void) {
     return 1;
   }
 
-  // create texture
+  // create room texture
   SDL_Texture *texture =
       SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
                         SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 
   if (texture == NULL) {
     fprintf(stderr, "Texture error: %s\n", SDL_GetError());
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 1;
+  }
+
+  // initialize the command prompt
+  Prompt prompt;
+
+  if (!init_prompt(&prompt, renderer)) {
+    fprintf(stderr, "Prompt error: %s\n", SDL_GetError());
+    SDL_DestroyTexture(texture);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 1;
+  }
+
+  // enable continuous keyboard text input
+  if (!SDL_StartTextInput(window)) {
+    fprintf(stderr, "Text input error: %s\n", SDL_GetError());
+    destroy_prompt(&prompt);
+    SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
@@ -93,6 +121,13 @@ int main(void) {
 
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
+  // define the display area of the room
+  const SDL_FRect room_rect = {0, 0, WIDTH * SCALE, HEIGHT * SCALE};
+
+  // define the display area of the command prompt
+  const SDL_FRect prompt_rect = {0, HEIGHT * SCALE, WIDTH * SCALE,
+                                 PROMPT_HEIGHT * PROMPT_SCALE};
+
   // create instance of Player struct
   Player player = {.x = 40,
                    .y = 125,
@@ -109,6 +144,19 @@ int main(void) {
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
+      }
+
+      // process prompt input and submitted commands
+      if (handle_prompt_event(&prompt, &event)) {
+        Command command = parse_command(prompt.input);
+        if (command.verb[0]) {
+          printf("verb=\"%s\" direct_object=\"%s\" preposition=\"%s\" "
+                 "indirect_object=\"%s\"\n",
+                 command.verb, command.direct_object, command.preposition,
+                 command.indirect_object);
+          fflush(stdout);
+        }
+        clear_prompt(&prompt);
       }
     }
 
@@ -158,16 +206,25 @@ int main(void) {
     // convert palette indices to ARGB values
     convert_framebuffer();
 
-    // upload the completed frame
+    // upload the completed room frame
     SDL_UpdateTexture(texture, NULL, render_buffer, WIDTH * sizeof(uint32_t));
 
-    // render
-    SDL_RenderTexture(renderer, texture, NULL, NULL);
+    // render the room
+    SDL_RenderTexture(renderer, texture, NULL, &room_rect);
+
+    // render the command prompt below the room
+    draw_prompt(&prompt, renderer, &prompt_rect);
+
+    // present the completed display
     SDL_RenderPresent(renderer);
     SDL_Delay(16);
   }
 
+  // stop keyboard text input
+  SDL_StopTextInput(window);
+
   // tear down
+  destroy_prompt(&prompt);
   SDL_DestroyTexture(texture);
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
