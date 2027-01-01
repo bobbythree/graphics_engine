@@ -1,6 +1,7 @@
-#ifndef PICTURE_H
-#define PICTURE_H
+#ifndef BEDROOM_H
+#define BEDROOM_H
 
 void draw_bedroom(void);
+void setup_bedroom_collision(void);
 
 #endif

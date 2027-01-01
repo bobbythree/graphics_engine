@@ -85,6 +85,9 @@ int main(void) {
   // draw background picture
   draw_bedroom();
 
+  // initialize the bedroom collision map
+  setup_bedroom_collision();
+
   // preserve original background
   memcpy(background_buffer, framebuffer, sizeof(background_buffer));
 

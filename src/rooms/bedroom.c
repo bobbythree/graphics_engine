@@ -1,4 +1,5 @@
 #include "bedroom.h"
+#include "../collision.h"
 #include "../graphics.h"
 #include "../palette.h"
 #include <stddef.h>
@@ -311,4 +312,70 @@ void draw_bedroom(void) {
   draw_desk();
   draw_computer();
   draw_bed();
+}
+
+// define the walkable areas of the bedroom
+void setup_bedroom_collision(void) {
+  Point points[HEIGHT];
+
+  // start with the entire room blocked
+  reset_collision_map();
+
+  // mark the area below the back wall as walkable
+  for (int y = 105; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+      set_walkable(x, y, true);
+    }
+  }
+
+  // calculate the left wall-floor boundary
+  size_t count = calculate_perspective_line(VP_X, VP_Y, 0, 136, points, HEIGHT);
+
+  // block positions on the left wall
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.y > 104) {
+      for (int x = 0; x <= point.x; x++) {
+        set_walkable(x, point.y, false);
+      }
+    }
+  }
+
+  // calculate the right wall-floor boundary
+  count = calculate_perspective_line(VP_X, VP_Y, 160, 136, points, HEIGHT);
+
+  // block positions on the right wall
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.y > 104) {
+      for (int x = point.x; x < WIDTH; x++) {
+        set_walkable(x, point.y, false);
+      }
+    }
+  }
+
+  // block the floor occupied by the desk
+  for (int y = 105; y <= 110; y++) {
+    int offset = (y - 104) * 4 / 6;
+
+    for (int x = 60 - offset; x <= 100 + offset; x++) {
+      set_walkable(x, y, false);
+    }
+  }
+
+  // calculate the lower perspective edge of the bed
+  count = calculate_perspective_line(VP_X, VP_Y, 11, 167, points, HEIGHT);
+
+  // block the floor occupied by the bed
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.y >= 134) {
+      for (int x = 0; x <= point.x; x++) {
+        set_walkable(x, point.y, false);
+      }
+    }
+  }
 }
