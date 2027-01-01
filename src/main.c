@@ -1,7 +1,7 @@
 #include "graphics.h"
 #include "palette.h"
-#include "picture.h"
 #include "player.h"
+#include "rooms/bedroom.h"
 #include "sprite.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
@@ -83,7 +83,10 @@ int main(void) {
   }
 
   // draw background picture
-  draw_picture();
+  draw_bedroom();
+
+  // initialize the bedroom collision map
+  setup_bedroom_collision();
 
   // preserve original background
   memcpy(background_buffer, framebuffer, sizeof(background_buffer));
@@ -91,7 +94,7 @@ int main(void) {
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
   // create instance of Player struct
-  Player player = {.x = 25,
+  Player player = {.x = 40,
                    .y = 125,
                    .frame_index = 0,
                    .direction = DIRECTION_RIGHT,

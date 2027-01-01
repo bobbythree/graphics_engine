@@ -2,12 +2,21 @@
 #define GRAPHICS_H
 
 #include "palette.h"
+#include <stddef.h>
 #include <stdint.h>
 
 #define WIDTH 160
 #define HEIGHT 168
 
 extern uint8_t framebuffer[HEIGHT][WIDTH];
+
+typedef struct {
+  int x;
+  int y;
+} Point;
+
+size_t calculate_perspective_line(int vp_x, int vp_y, int end_x, int end_y,
+                                  Point *points, size_t capacity);
 
 void put_pixel(int x, int y, ega_color color);
 void clear_frame_buffer(ega_color color);
