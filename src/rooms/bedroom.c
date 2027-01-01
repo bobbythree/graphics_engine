@@ -77,6 +77,168 @@ static void draw_window(void) {
   draw_perspective_segment(8, 100, 28, BROWN);
 }
 
+// bed
+static void draw_bed(void) {
+  Point points[HEIGHT];
+
+  // color the rectangular portion of the mattress using horizontal lines
+  for (int y = 122; y < 134; y++) {
+    draw_horizontal_line(0, 35, y, LIGHT_GRAY);
+  }
+
+  // draw the vertical mattress edge
+  draw_vertical_line(122, 134, 35, BLACK);
+
+  // calculate the lower perspective edge of the mattress
+  size_t count =
+      calculate_perspective_line(VP_X, VP_Y, 11, 167, points, HEIGHT);
+
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.y >= 134) {
+      // color the mattress side using horizontal lines
+      draw_horizontal_line(0, point.x, point.y, LIGHT_GRAY);
+
+      // draw the lower edge of the mattress
+      put_pixel(point.x, point.y, BLACK);
+    }
+  }
+
+  // calculate the upper perspective edge of the mattress
+  count = calculate_perspective_line(VP_X, VP_Y, 0, 161, points, HEIGHT);
+
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.y >= 122) {
+      // color the red blanket using horizontal lines
+      draw_horizontal_line(0, point.x, point.y, RED);
+
+      // draw the upper edge of the mattress
+      put_pixel(point.x, point.y, BLACK);
+    }
+  }
+
+  // draw the horizontal edge at the head of the bed
+  draw_horizontal_line(0, 35, 122, BLACK);
+
+  // draw the pillow's thickness and upper surface
+  for (int y = 125; y <= 134; y++) {
+    int right_x = 26 - (y - 125);
+
+    // round the rear and front corners
+    if (y == 125 || y == 134) {
+      right_x -= 2;
+    }
+
+    // color the gray base two pixels below the upper surface
+    draw_horizontal_line(0, right_x, y + 2, LIGHT_GRAY);
+
+    // color the white upper surface
+    draw_horizontal_line(0, right_x, y, WHITE);
+  }
+}
+
+// desk
+static void draw_desk(void) {
+  // color both legs using horizontal lines
+  for (int y = 102; y <= 110; y++) {
+    draw_horizontal_line(56, 59, y, BROWN);
+    draw_horizontal_line(101, 104, y, BROWN);
+  }
+
+  // outline the left leg
+  draw_vertical_line(102, 110, 56, BLACK);
+  draw_vertical_line(102, 110, 59, BLACK);
+  draw_horizontal_line(56, 59, 110, BLACK);
+
+  // outline the right leg
+  draw_vertical_line(102, 110, 101, BLACK);
+  draw_vertical_line(102, 110, 104, BLACK);
+  draw_horizontal_line(101, 104, 110, BLACK);
+
+  // color the front panel using horizontal lines
+  for (int y = 96; y <= 102; y++) {
+    draw_horizontal_line(56, 104, y, BROWN);
+  }
+
+  // outline the front panel
+  draw_horizontal_line(56, 104, 96, BLACK);
+  draw_horizontal_line(56, 104, 102, BLACK);
+  draw_vertical_line(96, 102, 56, BLACK);
+  draw_vertical_line(96, 102, 104, BLACK);
+
+  // color the desktop, widening each row toward the foreground
+  for (int y = 92; y <= 96; y++) {
+    int offset = y - 92;
+
+    draw_horizontal_line(60 - offset, 100 + offset, y, BROWN);
+  }
+
+  // draw the perspective edges of the desktop
+  draw_perspective_segment(56, 96, 60, BLACK);
+  draw_perspective_segment(104, 96, 100, BLACK);
+
+  // draw the rear and front edges of the desktop
+  draw_horizontal_line(60, 100, 92, BLACK);
+  draw_horizontal_line(56, 104, 96, BLACK);
+
+  // draw the drawer outline
+  draw_horizontal_line(68, 92, 98, BLACK);
+  draw_horizontal_line(68, 92, 101, BLACK);
+  draw_vertical_line(98, 101, 68, BLACK);
+  draw_vertical_line(98, 101, 92, BLACK);
+
+  // draw the drawer handle
+  draw_horizontal_line(78, 82, 99, BLACK);
+}
+
+// computer and monitor
+static void draw_computer(void) {
+  // draw the computer tower
+  for (int y = 82; y <= 94; y++) {
+    draw_horizontal_line(62, 70, y, BLACK);
+  }
+
+  // shade the right side of the tower
+  draw_vertical_line(83, 94, 70, DARK_GRAY);
+
+  // draw the disk drive and power indicator
+  draw_horizontal_line(64, 67, 84, LIGHT_GRAY);
+  put_pixel(64, 91, LIGHT_GREEN);
+
+  // draw the monitor stand
+  for (int x = 83; x <= 87; x++) {
+    draw_vertical_line(91, 94, x, BLACK);
+  }
+
+  // draw the base of the monitor stand
+  draw_horizontal_line(80, 90, 94, BLACK);
+
+  // draw the monitor housing
+  for (int y = 79; y <= 91; y++) {
+    draw_horizontal_line(73, 97, y, BLACK);
+  }
+
+  // color the monitor bezel
+  for (int y = 80; y <= 90; y++) {
+    draw_horizontal_line(74, 96, y, DARK_GRAY);
+  }
+
+  // color the screen
+  for (int y = 81; y <= 89; y++) {
+    draw_horizontal_line(76, 94, y, BLACK);
+  }
+
+  // draw green lines of code on the screen
+  draw_horizontal_line(78, 89, 82, LIGHT_GREEN);
+  draw_horizontal_line(80, 85, 84, LIGHT_GREEN);
+  draw_horizontal_line(87, 92, 84, LIGHT_GREEN);
+  draw_horizontal_line(80, 90, 86, LIGHT_GREEN);
+  draw_horizontal_line(78, 84, 88, LIGHT_GREEN);
+}
+
 void draw_bedroom(void) {
   clear_frame_buffer(WHITE);
 
@@ -104,4 +266,7 @@ void draw_bedroom(void) {
   // draw room objects
   draw_door();
   draw_window();
+  draw_desk();
+  draw_computer();
+  draw_bed();
 }
