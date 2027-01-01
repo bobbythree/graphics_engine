@@ -59,20 +59,62 @@ static void draw_door(void) {
   put_pixel(141, 105, YELLOW);
 }
 
-// draw the bedroom window on the left wall
+// window
 static void draw_window(void) {
-  // draw the top and bottom perspective edges
-  int right_top = draw_perspective_segment(8, 84, 28, BLACK);
-  int right_bottom = draw_perspective_segment(8, 116, 28, BLACK);
+  Point points[HEIGHT];
 
-  // draw the vertical edges
-  draw_vertical_line(84, 116, 8, BLACK);
-  draw_vertical_line(right_top, right_bottom, 28, BLACK);
+  // draw the perspective edges of the wooden frame
+  int right_top = draw_perspective_segment(8, 84, 28, BROWN);
+  int right_bottom = draw_perspective_segment(8, 116, 28, BROWN);
 
-  // fill the window
+  // draw the vertical edges of the wooden frame
+  draw_vertical_line(84, 116, 8, BROWN);
+  draw_vertical_line(right_top, right_bottom, 28, BROWN);
+
+  // fill the window with the night sky
   flood_fill(18, 95, DARK_GRAY, BLACK);
 
-  // draw window dividers
+  // calculate the lower window edge to constrain the buildings
+  size_t count = calculate_perspective_line(VP_X, VP_Y, 8, 116, points, HEIGHT);
+
+  // draw the city skyline using vertical lines
+  for (size_t i = 0; i < count; i++) {
+    Point point = points[i];
+
+    if (point.x < 10 || point.x > 26) {
+      continue;
+    }
+
+    // determine the height of each building
+    int building_top;
+
+    if (point.x <= 14) {
+      building_top = 94;
+    } else if (point.x >= 16 && point.x <= 20) {
+      building_top = 88;
+    } else if (point.x >= 22) {
+      building_top = 96;
+    } else {
+      continue;
+    }
+
+    // keep the buildings inside the window frame
+    int building_bottom = point.y - 2;
+
+    // color the building
+    draw_vertical_line(building_top, building_bottom, point.x, DARK_GRAY);
+
+    // draw illuminated and unilluminated building windows
+    if (point.x % 2 != 0) {
+      for (int y = building_top + 2; y < building_bottom; y += 3) {
+        ega_color color = (point.x + y / 3) % 3 == 0 ? BLACK : WHITE;
+
+        put_pixel(point.x, y, color);
+      }
+    }
+  }
+
+  // draw the window dividers over the cityscape
   draw_vertical_line(82, 110, 18, BROWN);
   draw_perspective_segment(8, 100, 28, BROWN);
 }
