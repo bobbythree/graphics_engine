@@ -60,7 +60,8 @@ static const char *next_word(const char *input, char word[COMMAND_INPUT_SIZE]) {
 
 Command parse_command(const char *input) {
   Command command = {0};
-  // Bound every word before scanning, including a single word filling the input.
+  // Bound every word before scanning, including a single word filling the
+  // input.
   size_t length = 0;
   while (length < COMMAND_INPUT_SIZE && input[length]) {
     length++;
