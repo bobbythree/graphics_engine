@@ -121,16 +121,17 @@ static void draw_window(void) {
 }
 
 // bed
+// draw the bedroom bed
 static void draw_bed(void) {
   Point points[HEIGHT];
 
-  // color the rectangular portion of the mattress using horizontal lines
-  for (int y = 122; y < 134; y++) {
+  // color the rectangular portion of the mattress
+  for (int y = 129; y < 134; y++) {
     draw_horizontal_line(0, 35, y, LIGHT_GRAY);
   }
 
   // draw the vertical mattress edge
-  draw_vertical_line(122, 134, 35, BLACK);
+  draw_vertical_line(129, 134, 35, BLACK);
 
   // calculate the lower perspective edge of the mattress
   size_t count =
@@ -140,7 +141,7 @@ static void draw_bed(void) {
     Point point = points[i];
 
     if (point.y >= 134) {
-      // color the mattress side using horizontal lines
+      // color the mattress side
       draw_horizontal_line(0, point.x, point.y, LIGHT_GRAY);
 
       // draw the lower edge of the mattress
@@ -149,13 +150,13 @@ static void draw_bed(void) {
   }
 
   // calculate the upper perspective edge of the mattress
-  count = calculate_perspective_line(VP_X, VP_Y, 0, 161, points, HEIGHT);
+  count = calculate_perspective_line(VP_X, VP_Y, 5, 167, points, HEIGHT);
 
   for (size_t i = 0; i < count; i++) {
     Point point = points[i];
 
-    if (point.y >= 122) {
-      // color the red blanket using horizontal lines
+    if (point.y >= 129) {
+      // color the red blanket
       draw_horizontal_line(0, point.x, point.y, RED);
 
       // draw the upper edge of the mattress
@@ -164,18 +165,18 @@ static void draw_bed(void) {
   }
 
   // draw the horizontal edge at the head of the bed
-  draw_horizontal_line(0, 35, 122, BLACK);
+  draw_horizontal_line(0, 35, 129, BLACK);
 
   // draw the pillow's thickness and upper surface
-  for (int y = 125; y <= 134; y++) {
-    int right_x = 26 - (y - 125);
+  for (int y = 132; y <= 141; y++) {
+    int right_x = 26 - (y - 132);
 
     // round the rear and front corners
-    if (y == 125 || y == 134) {
+    if (y == 132 || y == 141) {
       right_x -= 2;
     }
 
-    // color the gray base two pixels below the upper surface
+    // color the gray base below the upper surface
     draw_horizontal_line(0, right_x, y + 2, LIGHT_GRAY);
 
     // color the white upper surface
@@ -361,6 +362,13 @@ void setup_bedroom_collision(void) {
     int offset = (y - 104) * 4 / 6;
 
     for (int x = 60 - offset; x <= 100 + offset; x++) {
+      set_walkable(x, y, false);
+    }
+  }
+
+  // prevent the player from stepping onto the head of the bed
+  for (int y = 129; y < 134; y++) {
+    for (int x = 0; x <= 35; x++) {
       set_walkable(x, y, false);
     }
   }

@@ -4,7 +4,7 @@
 
 #define MOVE_INTERVAL 30
 #define ANIMATION_INTERVAL 120
-#define FOOTPRINT_WIDTH 4
+#define FOOTPRINT_WIDTH SPRITE_WIDTH
 
 // check whether the player's feet can occupy a proposed position
 static bool can_move_to(int x, int y) {

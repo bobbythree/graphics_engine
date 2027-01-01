@@ -94,7 +94,7 @@ int main(void) {
   SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
   // create instance of Player struct
-  Player player = {.x = 25,
+  Player player = {.x = 40,
                    .y = 125,
                    .frame_index = 0,
                    .direction = DIRECTION_RIGHT,
