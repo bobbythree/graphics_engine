@@ -19,4 +19,6 @@ typedef struct {
   bool is_talkable;
 } game_object_t;
 
+game_object_t *find_object_by_id(const char *id);
+
 #endif

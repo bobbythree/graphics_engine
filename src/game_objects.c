@@ -1,4 +1,6 @@
 #include "game_objects.h"
+#include <stddef.h>
+#include <string.h>
 
 static game_object_t game_objects[] = {
     {.id = "bedroom_door",
@@ -51,3 +53,16 @@ static game_object_t game_objects[] = {
      .parent_id = "bedroom"},
 
 };
+
+// helper func for finding game objects by id
+game_object_t *find_object_by_id(const char *id) {
+  size_t object_count = sizeof(game_objects) / sizeof(game_objects[0]);
+
+  for (size_t i = 0; i < object_count; i++) {
+    if (strcmp(game_objects[i].id, id) == 0) {
+      return &game_objects[i];
+    }
+  }
+
+  return NULL;
+}
