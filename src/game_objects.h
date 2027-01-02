@@ -9,7 +9,7 @@ typedef struct {
   const char *description;
   const char *open_description;
   const char *closed_description;
-  const char *parent;
+  const char *parent_id;
   bool is_portable;
   bool is_container;
   bool is_openable;
